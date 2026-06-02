@@ -15,7 +15,7 @@ class SettingController extends Controller
         return view('admin.settings.index', [
             'site_name' => SiteSetting::get('site_name', 'Aeterna Pharmacy'),
             'site_logo' => SiteSetting::get('site_logo'),
-            // 'support_email' => SiteSetting::get('support_email', 'support@dummy.com'),
+            'support_email' => SiteSetting::get('support_email', 'support@dummy.com'),
         ]);
     }
 

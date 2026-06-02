@@ -4,28 +4,31 @@
     <div x-data="posApp()" class="h-screen flex flex-col">
 
         <!-- Top Bar -->
-        <div class="bg-teal-700 text-white px-6 py-2 flex justify-between items-center shadow-md">
-            <h1 class="text-lg font-bold tracking-wide">Point of Sale</h1>
+        <div class="bg-teal-700 text-white px-6 py-2 flex justify-between items-center shadow-md shrink-0">
+            <h1 class="text-lg font-bold tracking-wide shrink-0">Point of Sale</h1>
 
-            <div class="hidden md:block">
-                <div class="flex items-center space-x-3">
-                    <div class="w-7 h-7 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase">
+            <div>
+                <div class="flex items-center gap-3">
+
+                    <div class="w-7 h-7 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase shrink-0" title="{{ auth()->user()->name }}">
                         {{ substr(auth()->user()->username ?? auth()->user()->name, 0, 2) }}
                     </div>
-                    <div class="leading-tight">
-                        <p class="text-sm font-medium text-white">{{ auth()->user()->name }}</p>
-                        <p class="text-[10px] text-teal-200 uppercase tracking-wider font-semibold">{{ auth()->user()->role }}</p>
+
+                    <div class="leading-tight hidden lg:block">
+                        <p class="text-sm font-medium text-white whitespace-nowrap">{{ auth()->user()->name }}</p>
+                        <p class="text-[10px] text-teal-200 uppercase tracking-wider font-semibold whitespace-nowrap">{{ auth()->user()->role }}</p>
                     </div>
-                    <form method="POST" action="{{ route('logout') }}" class="inline ml-2">
+
+                    <form method="POST" action="{{ route('logout') }}" class="inline-flex items-center shrink-0">
                         @csrf
-                        <button type="submit" class="text-teal-300 hover:text-white transition-colors flex items-center" title="Logout">
+                        <button type="submit" class="text-teal-300 hover:text-white transition-colors flex items-center p-1" title="Logout">
                             <x-heroicon-o-arrow-right-on-rectangle class="w-4 h-4" />
                         </button>
                     </form>
-                    <!-- This button opens Sales History Modal -->
-                    <button @click="fetchMySales()" class="flex items-center space-x-1 text-teal-200 hover:text-white transition">
+
+                    <button @click="fetchMySales()" class="flex items-center gap-1 text-teal-200 hover:text-white transition shrink-0">
                         <x-heroicon-o-clock class="w-5 h-5" />
-                        <span class="text-sm font-medium">My History</span>
+                        <span class="text-sm font-medium hidden sm:inline">My History</span>
                     </button>
                 </div>
             </div>
@@ -53,6 +56,7 @@
                                     <p class="font-semibold text-sm text-gray-800 truncate" x-text="product.name"></p>
                                     <!-- Badge if inactive -->
                                     <span x-show="!product.is_active" class="text-[10px] font-bold text-red-600 bg-red-100 px-1 rounded">OFF</span>
+                                    <span x-show="product.expiration_date && new Date(product.expiration_date) < new Date()" class="text-[10px] font-bold text-red-700 bg-red-100 px-1.5 py-0.5 rounded uppercase tracking-wider">EXPIRED</span>
                                 </div>
                                 <p class="text-xs text-gray-500 truncate" x-text="product.base_unit"></p>
                             </div>

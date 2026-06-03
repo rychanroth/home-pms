@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Storage;
 
 class UserController extends Controller
 {
@@ -28,7 +29,12 @@ class UserController extends Controller
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
             'role'     => ['required', Rule::enum(UserRole::class)],
+            'image'    => 'nullable|image|max:2048',
         ]);
+
+        if ($request->hasFile('image')) {
+            $validated['image'] = $request->file('image')->store('users', 'public');
+        }
 
         // No need to manually bcrypt the password! 
         // The model's 'hashed' cast takes care of it automatically.
@@ -49,11 +55,21 @@ class UserController extends Controller
             'email'    => ['required', 'email', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:8|confirmed',
             'role'     => ['required', Rule::enum(UserRole::class)],
+            'image'    => 'nullable|image|max:2048',
         ]);
 
         // Remove password from the array if it was left blank in the form
         if (empty($validated['password'])) {
             unset($validated['password']); 
+        }
+
+        // Handle image replacement
+        if ($request->hasFile('image')) {
+            // Delete the old image from storage to prevent orphaned files
+            if ($user->image) {
+                Storage::disk('public')->delete($user->image);
+            }
+            $validated['image'] = $request->file('image')->store('users', 'public');
         }
 
         // Again, no manual bcrypt needed if they provided a new password.
@@ -72,6 +88,11 @@ class UserController extends Controller
         // Prevent suicide (can't delete yourself)
         if (auth()->id() === $user->id) {
             return back()->withErrors(['error' => 'You cannot delete your own account.']);
+        }
+
+        // Clean up the image file
+        if ($user->image) {
+            Storage::disk('public')->delete($user->image);
         }
 
         $user->delete();

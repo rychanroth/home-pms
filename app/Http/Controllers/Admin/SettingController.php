@@ -24,12 +24,12 @@ class SettingController extends Controller
         $request->validate([
             'site_name' => 'required|string|max:255',
             'site_logo' => 'nullable|image|max:2048',
-            // 'support_email' => 'required|email|max:255',
+            'support_email' => 'required|email|max:255',
         ]);
 
         // Save Text
         SiteSetting::set('site_name', $request->site_name);
-        // SiteSetting::set('support_email', $request->support_email);
+        SiteSetting::set('support_email', $request->support_email);
 
         // Save Image
         if ($request->hasFile('site_logo')) {

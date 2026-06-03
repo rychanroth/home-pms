@@ -85,13 +85,23 @@
     <!-- Bottom Section: User Profile -->
     <div class="hidden md:block mt-auto border-t border-slate-700 p-4">
         <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-sm font-bold text-white">
-                {{ auth()->user()->username }}
+
+            @if(auth()->user()->image)
+            <img src="{{ asset('storage/' . auth()->user()->image) }}"
+                alt="{{ auth()->user()->name }}"
+                class="w-8 h-8 rounded-full object-cover shrink-0 border-2 border-teal-600 shadow-sm"
+                title="{{ auth()->user()->name }}">
+            @else
+            <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase shrink-0 shadow-sm" title="{{ auth()->user()->name }}">
+                {{ substr(auth()->user()->username ?? auth()->user()->name, 0, 2) }}
             </div>
+            @endif
+
             <div class="flex-1 min-w-0">
                 <p class="text-sm font-medium text-white truncate">{{ auth()->user()->name }}</p>
-                <p class="text-xs text-slate-400 truncate">Administrator</p>
+                <p class="text-xs text-slate-400 truncate">{{ auth()->user()->role }}</p>
             </div>
+
             <form method="POST" action="{{ route('logout') }}" class="inline">
                 @csrf
                 <button type="submit" class="text-slate-400 hover:text-white transition-colors" title="Logout">

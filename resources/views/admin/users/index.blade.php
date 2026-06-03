@@ -16,6 +16,7 @@
             <table class="min-w-full divide-y divide-gray-200">
                 <thead class="bg-gray-50">
                     <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Image</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Email</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Role</th>
@@ -25,7 +26,19 @@
                 <tbody class="bg-white divide-y divide-gray-200">
                     @foreach($users as $user)
                     <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 whitespace-nowrap">
+                        <td class="px-4 py-2">
+                            @if($user->image)
+                            <img src="{{ Storage::url($user->image) }}"
+                                alt="{{ $user->name }}"
+                                class="w-8 h-8 rounded-full object-cover shrink-0 border-2 border-teal-600 shadow-sm"
+                                title="{{ $user->name }}">
+                            @else
+                            <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase shrink-0 shadow-sm" title="{{ $user->name }}">
+                                {{ substr($user->username ?? $user->name, 0, 2) }}
+                            </div>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
                             <div class="flex items-center">
                                 <div class="w-auto h-8 px-2 rounded-sm bg-teal-500 flex items-center justify-center text-white font-bold text-sm mr-3">
                                     {{ $user->name }}

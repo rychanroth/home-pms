@@ -10,9 +10,16 @@
             <div>
                 <div class="flex items-center gap-3">
 
-                    <div class="w-7 h-7 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase shrink-0" title="{{ auth()->user()->name }}">
+                    @if(auth()->user()->image)
+                    <img src="{{ asset('storage/' . auth()->user()->image) }}"
+                        alt="{{ auth()->user()->name }}"
+                        class="w-8 h-8 rounded-full object-cover shrink-0 border-2 border-teal-600 shadow-sm"
+                        title="{{ auth()->user()->name }}">
+                    @else
+                    <div class="w-8 h-8 rounded-full bg-teal-500 flex items-center justify-center text-xs font-bold text-white uppercase shrink-0 shadow-sm" title="{{ auth()->user()->name }}">
                         {{ substr(auth()->user()->username ?? auth()->user()->name, 0, 2) }}
                     </div>
+                    @endif
 
                     <div class="leading-tight hidden lg:block">
                         <p class="text-sm font-medium text-white whitespace-nowrap">{{ auth()->user()->name }}</p>

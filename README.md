@@ -1,58 +1,204 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Home PMS — Pharmacy Point of Sale & Inventory
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A pharmacy management system built with **Laravel 13** and **Alpine.js**. It pairs an admin back office (products, stock, suppliers, users, reporting) with a fast, touch-friendly point-of-sale screen for cashiers.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Admin
+- **Dashboard** — date-range revenue, estimated profit (cost vs. selling price), today's sales, top products, low-stock and near-expiry counts, recent sales.
+- **Products** — CRUD with image upload, optional expiration date, base units (tablet, bottle, mL, …), supplier assignment, active/inactive toggle, and filters for search, product type, category, stock status, and expiry status.
+- **Catalogue** — product types, hierarchical categories (with circular-reference protection), and suppliers.
+- **Stock ledger** — immutable record of every stock movement (purchase, customer return, adjustment in/out, sale, expiry, damage, supplier return). Movements can be added but never edited or deleted.
+- **Sales history** — paginated list and per-sale detail with line items and cashier.
+- **Users** — manage admins and cashiers, images, and password resets. Guards against deleting the primary admin or yourself.
+- **Site settings** — site name, logo, and support email, cached for fast reads.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Cashier (POS)
+- Searchable product grid with category filtering.
+- Session-backed cart updated over AJAX (add, increment, remove, clear).
+- Checkout validates stock, active status, and expiry **inside a database transaction**, then writes the sale, line items, and stock movements atomically.
+- Printable thermal receipt.
+- Personal sales history for the signed-in cashier.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Tech Stack
 
-## Learning Laravel
+| Layer     | Technology                                              |
+| --------- | ------------------------------------------------------- |
+| Backend   | PHP 8.3+, Laravel 13                                    |
+| Frontend  | Blade, Alpine.js, Tailwind CSS, Vite                    |
+| Auth      | Laravel Breeze (session auth, verification, reset)      |
+| Database  | SQLite by default (any Laravel-supported DB works)      |
+| Tooling   | Composer, npm, PHPUnit, Laravel Pint, Laravel Pail      |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Roles
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Role      | Access                                                        |
+| --------- | ------------------------------------------------------------- |
+| `admin`   | Everything under `/admin` plus the POS                     |
+| `cashier` | POS, cart, checkout, and personal sales (`/pos`)            |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+New users default to the **cashier** role. Admins are assigned from the Users screen (or via Tinker, below).
 
-## Agentic Development
+## Getting Started
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Requirements
+- PHP 8.3+ with the usual Laravel extensions
+- Composer
+- Node.js 20+ and npm
+
+### Installation
 
 ```bash
-composer require laravel/boost --dev
+composer install
+npm install
 
-php artisan boost:install
+cp .env.example .env
+php artisan key:generate
+
+touch database/database.sqlite
+php artisan migrate
+
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Create a signed-in user. Registration (`/register`) works out of the box, but the new account will be a cashier. Promote an admin with Tinker:
 
-## Contributing
+```bash
+php artisan tinker
+>>> $user = App\Models\User::first();
+>>> $user->update(['role' => 'admin']);
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The bundled seeder creates `test@example.com` (password: `password`), also as a cashier, so promote it as above if you want an admin immediately:
 
-## Code of Conduct
+```bash
+php artisan db:seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Storage
 
-## Security Vulnerabilities
+Product, user, category, and logo uploads are stored on the `public` disk. Link it once:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan storage:link
+```
+
+### Running Locally
+
+```bash
+# App, queue worker, logs, and Vite together
+composer dev
+```
+
+Or run the pieces separately:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+### Tests
+
+```bash
+composer test
+# or
+php artisan test
+```
+
+Tests run against an in-memory SQLite database (see `phpunit.xml`).
+
+## Usage
+
+1. Sign in and, if you are an admin, land on `/admin`; cashiers are redirected to `/pos`.
+2. Set up product types, categories, suppliers, and products in the admin panel.
+3. Record incoming stock from **Record Stock** (`/admin/stock-movements/create`).
+4. At the POS, add products to the cart, pick a payment method (cash, card, insurance), and check out.
+5. Review sales and stock history under **Sales History** and **Inventory Ledger**.
+
+## Project Structure
+
+```
+app/
+├── Enums/                 # BaseUnit, PaymentMethod, StockMovementReason, UserRole
+├── Http/
+│   ├── Controllers/
+│   │   ├── Admin/         # Dashboard, products, catalogue, stock, sales, users, settings
+│   │   ├── Auth/          # Breeze authentication controllers
+│   │   └── Cashier/       # POS, session cart, transactional checkout
+│   └── Middleware/        # EnsureIsAdmin (`admin` alias)
+├── Models/                # Product, Category, Supplier, Sale, SaleItem, StockMovement, …
+└── Scopes/                # ProductScope (search / stock / expiry filters)
+
+database/
+├── migrations/            # Schema for products, sales, ledger, settings, roles
+└── seeders/               # Demo seeding
+
+resources/
+├── views/admin/           # Back-office screens
+├── views/cashier/pos      # POS screen and receipt
+└── layouts/               # Admin, POS, app, and guest layouts
+
+routes/
+├── web.php                # Admin + POS routes
+└── auth.php               # Breeze auth routes
+```
+
+### Data Model (essentials)
+
+- `Product` belongs to `ProductType` and `Category`, and has many `Supplier`s.
+- `Sale` has many `SaleItem`s and belongs to a cashier (`User`).
+- `StockMovement` is the append-only inventory ledger, optionally linked to a `Sale` or `Supplier`; each row records direction via `StockMovementReason`.
+- `SiteSetting` is a cached key/value store used for the site name, logo, and support email.
+
+## Roadmap / Possible Future Improvements
+
+### Reliability & correctness
+- **Checkout concurrency** — `StockInController` locks product rows with `lockForUpdate()`, but `CheckoutController` does not. Add row locking and re-check stock inside the transaction to prevent overselling during simultaneous checkouts.
+- **Server-side cart validation** — `CartController@add` trusts `qty` and the stored session price. Validate positive quantities, active products, and available stock, and re-read the current price at checkout rather than using the price captured when the item was added.
+- **Sale number collisions** — the `POS-YYYYMMDD-XXXX` suffix is random; handle unique-constraint failures with a retry or a per-day sequence.
+- **Atomic error handling in stock entry** — returning a redirect from inside the `DB::transaction` closure works but bypasses validation exceptions; prefer throwing a validation exception so the transaction rolls back explicitly.
+- **Snapshot sale data** — `sale_items.product_id` becomes `NULL` when a product is deleted, losing history. Store the product name/unit/price at sale time, or soft-delete products instead.
+- **Automated tests** — only the default Breeze auth/profile tests exist. Add feature tests for checkout, stock in/out, role middleware, product filtering, and category circular-reference prevention.
+
+### Security & access control
+- **Form Requests and Policies** — move inline `$request->validate()` calls into Form Requests and add policies for products, sales, and users instead of relying only on the `admin` middleware.
+- **Close public registration** — this is an internal business app; make accounts invite-only or admin-created, and enable `MustVerifyEmail` if self-registration stays.
+- **Rate limiting** — throttle login, checkout, and cart endpoints; add activity/audit logging for admin actions.
+- **Configurable currency** — the POS hardcodes `$`; move currency symbol/locale into `SiteSetting` or config.
+
+### Inventory & catalogue
+- **Batch/lot and FEFO tracking** — track expiry per batch rather than per product, and sell first-expiring stock first.
+- **Low-stock and expiry alerts** — scheduled queue jobs that email or notify admins; configurable thresholds instead of the hardcoded `<= 5`.
+- **Stocktake/adjustment workflow** — a dedicated physical-count flow instead of manual adjustment movements.
+- **Multi-location support** — branches/warehouses, stock transfers, and per-location ledgers.
+- **Database indexes** — add indexes on `stock_movements(product_id, created_at)`, `sales(created_at, cashier_id)`, and the product filter columns to keep dashboards and ledgers fast as data grows.
+
+### POS & payments
+- **Richer payments** — cash tendered/change calculation, split payments, discounts, tax, refunds/voids with reversing stock movements, and payment reference capture.
+- **Barcode scanning** — USB/keyboard-wedge scanner support and a quick-add input.
+- **Receipt options** — configurable receipt header/footer, logo, and direct thermal-printer/ESC-POS integration.
+- **Offline-tolerant POS** — service worker/PWA or queued checkout retries for unreliable connections.
+- **Keyboard shortcuts and accessibility** — faster cashier workflows and screen-reader/keyboard support.
+
+### Reporting & operations
+- **Exports and Z-reports** — CSV/PDF sales and stock exports, end-of-day cashier summaries, and tax reports.
+- **Stored profit** — persist `unit_cost` on `sale_items` at checkout so profit reporting is a single `SUM()` instead of loading `chunk()`ed models.
+- **Dashboard charts** — revenue and top-product trends over time.
+- **Notification preferences** — let admins choose which alerts they receive and where.
+
+### UX & housekeeping
+- **Image lifecycle** — `ProductController@destroy` does not delete the product image, and uploads are not resized/thumbnailed; add cleanup, thumbnails, and image validation limits shared with categories/users.
+- **Consistent flash/error UI** — unify success and validation feedback across admin screens.
+- **Localization** — externalize strings and support multiple languages/date formats.
+- **API layer** — a JSON API for a future mobile app or external integrations, reusing the same services/policies.
+
+## Notes
+
+- Stock is decremented on checkout and adjusted by the ledger; the POS blocks checkout for inactive, expired, or insufficiently stocked products.
+- Stock movements are intentionally not editable or deletable to preserve an audit trail.
+- Estimated profit looks up the matching stock movement's `unit_cost` for each sale item; it falls back to `0` when no cost is recorded.
+- The app defaults to SQLite. To use MySQL/PostgreSQL, update `DB_*` values in `.env` and rerun migrations.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
